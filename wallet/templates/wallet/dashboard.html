@@ -1,0 +1,132 @@
+{% extends 'wallet/base.html' %}
+
+{% block title %}Inicio - Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Welcome Header -->
+    <div class="col-12 mb-4">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <h2 class="fw-800 mb-1" style="color: var(--upi-blue)">¡Hola, {{ user.first_name|default:user.username }}! 👋</h2>
+                <p class="text-muted mb-0">Gestiona tus finanzas con la seguridad de Alke-UPI.</p>
+            </div>
+            <div class="d-none d-md-block text-end">
+                <span class="badge bg-light text-upi-blue border px-3 py-2 rounded-pill fw-bold">
+                    <i class="fas fa-shield-check me-2"></i>Cuenta Verificada
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Balance Cards Container -->
+    <div class="col-lg-8">
+        <div class="row g-4 mb-5">
+            {% for balance in balances %}
+                <div class="col-md-6">
+                    <div class="balance-card-upi">
+                        <div class="d-flex justify-content-between align-items-start mb-4">
+                            <div>
+                                <div class="small opacity-75 mb-1">SALDO DISPONIBLE</div>
+                                <h2 class="fw-800 mb-0">{{ balance.currency.symbol }} {{ balance.amount }}</h2>
+                            </div>
+                            <span class="badge bg-white bg-opacity-25 px-3 py-2 rounded- pill mb-0 fw-bold">{{ balance.currency.code }}</span>
+                        </div>
+                        <div class="d-flex align-items-center mt-auto">
+                            <i class="fas fa-coins me-2"></i>
+                            <span class="small">{{ balance.currency.name }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-5 card-premium">
+                    <i class="fas fa-wallet fa-3x text-light-blue mb-3"></i>
+                    <p class="text-muted">Aún no tienes saldos configurados.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="card-premium border-0">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-800 mb-0" style="color: var(--upi-blue)">Movimientos Recientes</h4>
+                <a href="{% url 'history' %}" class="btn btn-link text-upi-orange fw-bold text-decoration-none p-0">
+                    VER TODO <i class="fas fa-chevron-right ms-1 small"></i>
+                </a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr class="text-muted small uppercase">
+                            <th class="border-0">FECHA</th>
+                            <th class="border-0">CONTRAPARTE</th>
+                            <th class="border-0">TIPO</th>
+                            <th class="border-0 text-end">MONTO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in recent_transactions %}
+                            <tr>
+                                <td class="py-3">
+                                    <div class="fw-bold">{{ tx.timestamp|date:"d M" }}</div>
+                                    <div class="small text-muted">{{ tx.timestamp|date:"H:i" }}</div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">
+                                        {% if tx.type == 'DEPOSIT' %}
+                                            Depósito Externo
+                                        {% elif tx.type == 'WITHDRAWAL' %}
+                                            Retiro a Banco
+                                        {% elif tx.sender == user %}
+                                            A: {{ tx.receiver.first_name|default:tx.receiver.username|default:"Usuario Alke" }}
+                                        {% else %}
+                                            De: {{ tx.sender.first_name|default:tx.sender.username|default:"Usuario Alke" }}
+                                        {% endif %}
+                                    </div>
+                                    <div class="small text-muted">{{ tx.description|truncatechars:20 }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill {% if tx.sender == user %}bg-danger bg-opacity-10 text-danger{% else %}bg-success bg-opacity-10 text-success{% endif %} px-3 py-2">
+                                        {% if tx.sender == user %}Enviado{% else %}Recibido{% endif %}
+                                    </span>
+                                </td>
+                                <td class="text-end fw-800 {% if tx.sender == user %}text-danger{% else %}text-success{% endif %}">
+                                    {% if tx.sender == user %}-{% else %}+{% endif %}{{ tx.currency.symbol }}{{ tx.amount }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5 text-muted">No hay transacciones por ahora.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Sidebar -->
+    <div class="col-lg-4">
+        <div class="card-premium sticky-top" style="top: 100px;">
+            <h5 class="fw-800 mb-4" style="color: var(--upi-blue)">Acciones Rápidas</h5>
+            <div class="d-grid gap-3">
+                <a href="{% url 'send_money' %}" class="btn btn-upi-primary py-3">
+                    <i class="fas fa-paper-plane me-2"></i> Nueva Transferencia
+                </a>
+                <button class="btn btn-outline-light border text-muted py-3 rounded-4" disabled>
+                    <i class="fas fa-qrcode me-2"></i> Escanear QR (Próximamente)
+                </button>
+            </div>
+
+            <div class="mt-5 p-4 rounded-4" style="background-color: var(--upi-light-blue)">
+                <div class="d-flex align-items-center mb-3">
+                    <i class="fas fa-lightbulb text-upi-orange fa-lg me-3"></i>
+                    <h6 class="fw-bold mb-0">Tip de Seguridad</h6>
+                </div>
+                <p class="small text-muted mb-0">Llevamos tus finanzas al siguiente nivel con el protocolo de seguridad Alke 2.0. No compartas nunca tu contraseña.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

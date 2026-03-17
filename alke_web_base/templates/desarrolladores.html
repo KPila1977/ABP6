@@ -1,0 +1,25 @@
+<!-- Autor: Carlos Pizarro Layana | Año: 2026 | Módulo 6 - Alkemy -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Desarrolladores | Alke / Platform{% endblock %}
+
+{% block content %}
+<header class="hero" style="padding-top: 8rem; padding-bottom: 4rem;">
+    <div class="hero-content" style="text-align: center; max-width: 800px; margin: 0 auto;">
+        <h1 class="hero-title">Para Desarrolladores</h1>
+        <p class="hero-subtitle" style="margin: 0 auto;">Documentación técnica, SDKs y recursos para integrar Alke Platform en tus aplicaciones.</p>
+    </div>
+</header>
+
+<section class="features">
+    <div class="feature-card" style="grid-column: 1 / -1; display: flex; align-items: center; gap: 2rem;">
+        <div class="feature-icon" style="font-size: 4rem; margin: 0;">💻</div>
+        <div>
+            <h3 style="color: var(--primary-color);">API REST & Webhooks</h3>
+            <p>Conéctate a nuestros endpoints documentados en Swagger. Recibe notificaciones en tiempo real mediante Webhooks encriptados para mantener tus sistemas sincronizados sin polling constante.</p>
+            <a href="#" class="btn btn-secondary" style="margin-top: 1rem;">Ver Documentación Completa</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

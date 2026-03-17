@@ -1,0 +1,144 @@
+{% extends 'wallet/base.html' %}
+
+{% block title %}Enviar Dinero - Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-upi-blue text-decoration-none fw-bold">Inicio</a></li>
+                <li class="breadcrumb-item active">Nueva Transferencia</li>
+            </ol>
+        </nav>
+
+        <div class="card-premium border-0 p-5">
+            <div class="text-center mb-5">
+                <div class="rounded-circle bg-light-blue d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="fas fa-paper-plane text-upi-orange fa-2x"></i>
+                </div>
+                <h2 class="fw-800" style="color: var(--upi-blue)">Enviar Dinero</h2>
+                <p class="text-muted">Realiza transferencias instantáneas y seguras entre usuarios Alke-UPI.</p>
+            </div>
+            
+            <form method="post" id="transferForm">
+                {% csrf_token %}
+                
+                <!-- Currency Selection -->
+                <div class="mb-5">
+                    <label class="form-label fw-800 small text-muted uppercase letter-spacing-1 mb-3">1. SELECCIONA TU MONEDA</label>
+                    <div class="row g-3">
+                        {% for balance in balances %}
+                            <div class="col-sm-6">
+                                <input type="radio" class="btn-check" name="currency_code" id="curr_{{ balance.currency.code }}" value="{{ balance.currency.code }}" required {% if forloop.first %}checked{% endif %}>
+                                <label class="btn btn-outline-light border w-100 p-3 rounded-4 text-start" for="curr_{{ balance.currency.code }}">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-800 text-upi-blue">{{ balance.currency.code }}</span>
+                                        <i class="fas fa-check-circle text-success check-icon" style="display: none;"></i>
+                                    </div>
+                                    <div class="small text-muted">Saldo: {{ balance.currency.symbol }}{{ balance.amount }}</div>
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Recipient Selection -->
+                <div class="mb-4">
+                    <label for="receiver_id" class="form-label fw-800 small text-muted uppercase letter-spacing-1 mb-3">2. DESTINATARIO</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 rounded-start-4 ps-3">
+                            <i class="fas fa-user text-upi-blue opacity-50"></i>
+                        </span>
+                        <select class="form-select form-select-lg rounded-end-4 border-start-0 ps-0 fw-bold" name="receiver_id" id="receiver_id" required>
+                            <option value="" disabled selected>Buscar por nombre o usuario...</option>
+                            {% for recipient in recipients %}
+                                <option value="{{ recipient.id }}">{{ recipient.first_name|default:recipient.username }} (@{{ recipient.username }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Amount -->
+                <div class="mb-4">
+                    <label for="amount" class="form-label fw-800 small text-muted uppercase letter-spacing-1 mb-3">3. MONTO A ENVIAR</label>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-white border-end-0 rounded-start-4 ps-3 fw-bold text-upi-blue">$</span>
+                        <!-- Mejoras para el teclado: inputmode y bloqueos de JS -->
+                        <input type="text" inputmode="decimal" class="form-control border-start-0 rounded-end-4 fw-800 py-3" name="amount" id="amount" placeholder="0.00" required autocomplete="off">
+                    </div>
+                    <div class="form-text small text-muted">Ingresa solo valores numéricos (usa punto o coma para decimales).</div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-5">
+                    <label for="description" class="form-label fw-800 small text-muted uppercase letter-spacing-1 mb-3">4. NOTA (OPCIONAL)</label>
+                    <textarea class="form-control rounded-4 border p-3" name="description" id="description" rows="2" placeholder="¿Para qué es este envío? Ej: Pago de almuerzo 🥪"></textarea>
+                </div>
+
+                <!-- Security Note -->
+                <div class="p-4 rounded-4 mb-5 border-start border-4 border-upi-blue bg-light">
+                    <div class="d-flex">
+                        <i class="fas fa-shield-alt text-upi-blue fa-lg me-3 mt-1"></i>
+                        <div>
+                            <h6 class="fw-bold mb-1">Transferencia Protegida</h6>
+                            <p class="small text-muted mb-0 text-balance">Esta transacción es instantánea y está protegida por encriptación de extremo a extremo conforme a los estándares Alke-UPI 2026.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-upi-primary btn-lg py-3 rounded-4 fw-bold shadow-lg">
+                        Confirmar y Enviar <i class="fas fa-chevron-right ms-2 small"></i>
+                    </button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-link text-muted mt-3 text-decoration-none fw-bold">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Diferenciador estricto para montos numéricos vs caracteres
+    const amountInput = document.getElementById('amount');
+    
+    if (amountInput) {
+        amountInput.addEventListener('keypress', function(e) {
+            var charCode = (e.which) ? e.which : e.keyCode;
+            // Permitir solo números (48-57), punto (46) y coma (44)
+            // Permitir teclas de control: retroceso(8), tab(9), enter(13), flechas(37,39)
+            if (!(charCode >= 48 && charCode <= 57) && charCode !== 46 && charCode !== 44 && 
+                !(charCode === 8 || charCode === 9 || charCode === 13 || charCode === 37 || charCode === 39)) {
+                e.preventDefault();
+            }
+            
+            // Prevenir más de un separador decimal
+            if (charCode === 46 || charCode === 44) {
+                var currentVal = this.value;
+                if (currentVal.indexOf('.') !== -1 || currentVal.indexOf(',') !== -1) {
+                    e.preventDefault();
+                }
+            }
+        });
+        
+        // Limpiador en caso de pegar texto en el campo numérico
+        amountInput.addEventListener('input', function(e) {
+            // Reemplaza comas por puntos para el estandar en django backend si es necesario,
+            // pero sobre todo borra letras
+            this.value = this.value.replace(/[^0-9.,]/g, '');
+        });
+
+        // Formateo antes del envío
+        const form = document.getElementById('transferForm');
+        form.addEventListener('submit', function() {
+            // Asegurarse de que el backend reciba el punto como decimal
+            amountInput.value = amountInput.value.replace(',', '.');
+        });
+    }
+});
+</script>
+{% endblock %}

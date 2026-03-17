@@ -1,0 +1,86 @@
+{% extends 'wallet/base.html' %}
+
+{% block title %}Historial - Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-upi-blue text-decoration-none fw-bold">Inicio</a></li>
+                <li class="breadcrumb-item active">Movimientos</li>
+            </ol>
+        </nav>
+        <h2 class="fw-800" style="color: var(--upi-blue)">Historial de Transacciones</h2>
+        <p class="text-muted">Consulta el detalle de todos tus movimientos financieros realizados bajo el protocolo UPI.</p>
+    </div>
+
+    <div class="col-12">
+        <div class="card-premium border-0 p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr class="text-muted small uppercase">
+                            <th class="ps-4 py-3">FECHA Y HORA</th>
+                            <th>DESCRIPCIÓN</th>
+                            <th>TIPO</th>
+                            <th>CONTRAPARTE</th>
+                            <th class="pe-4 text-end">MONTO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in transactions %}
+                            <tr class="animate-slide-up">
+                                <td class="ps-4 py-4">
+                                    <div class="fw-bold">{{ tx.timestamp|date:"d M Y" }}</div>
+                                    <div class="small text-muted">{{ tx.timestamp|date:"H:i:s" }}</div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-upi-blue">{{ tx.description|default:"Transferencia Alke-UPI" }}</div>
+                                    <div class="small text-muted">ID: #TXN-{{ tx.id|stringformat:"05d" }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill {% if tx.sender == user %}bg-danger bg-opacity-10 text-danger{% else %}bg-success bg-opacity-10 text-success{% endif %} px-3 py-2">
+                                        {% if tx.sender == user %}ENVIADO{% else %}RECIBIDO{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
+                                            <i class="fas {% if tx.sender == user %}fa-arrow-up text-danger{% else %}fa-arrow-down text-success{% endif %} small"></i>
+                                        </div>
+                                        <div class="fw-bold">
+                                            {% if tx.type == 'DEPOSIT' %}
+                                                Depósito Externo
+                                            {% elif tx.type == 'WITHDRAWAL' %}
+                                                Retiro a Banco
+                                            {% elif tx.sender == user %}
+                                                {{ tx.receiver.username|default:"Usuario Alke" }}
+                                            {% else %}
+                                                {{ tx.sender.username|default:"Usuario Alke" }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="pe-4 text-end fw-800 {% if tx.sender == user %}text-danger{% else %}text-success{% endif %}" style="font-size: 1.1rem;">
+                                    {% if tx.sender == user %}-{% else %}+{% endif %}{{ tx.currency.symbol }}{{ tx.amount }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="py-5">
+                                        <i class="fas fa-history fa-4x text-light-blue mb-4"></i>
+                                        <h5 class="text-muted">No se encontraron transacciones</h5>
+                                        <p class="small text-muted">Tus movimientos aparecerán aquí una vez que comiences a transaccionar.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!-- Autor: Carlos Pizarro Layana | Año: 2026 | Módulo 6 - Alkemy -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Historial | Alke / Platform{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; align-items: center; min-height: 70vh; padding: 4rem 2rem;">
+    <div style="width: 100%; max-width: 800px; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="color: var(--primary-color);">Historial de Movimientos</h2>
+            <p style="color: var(--text-muted);">Registro inmutable de transacciones.</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">← Volver</a>
+    </div>
+
+    <div class="feature-card" style="width: 100%; max-width: 800px; padding: 0;">
+        {% if transactions %}
+            <div style="display: flex; flex-direction: column;">
+                {% for tx in transactions %}
+                <div style="padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        {% if tx.sender == request.user %}
+                            <div style="color: white; font-weight: 500; font-size: 1.1rem;">Transferencia enviada</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem;">Para: @{{ tx.receiver.username }}</div>
+                        {% else %}
+                            <div style="color: white; font-weight: 500; font-size: 1.1rem;">Transferencia recibida</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem;">De: @{{ tx.sender.username }}</div>
+                        {% endif %}
+                        <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.3rem;">{{ tx.timestamp|date:"d M Y, H:i" }}</div>
+                    </div>
+                    
+                    {% if tx.sender == request.user %}
+                        <div style="color: #F6465D; font-weight: 700; font-size: 1.2rem;">- ${{ tx.amount }}</div>
+                    {% else %}
+                        <div style="color: #0ECB81; font-weight: 700; font-size: 1.2rem;">+ ${{ tx.amount }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="padding: 3rem; text-align: center; color: var(--text-muted);">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+                <p>No tienes transacciones registradas todavía.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

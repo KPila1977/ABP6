@@ -1,0 +1,95 @@
+{% extends 'wallet/base.html' %}
+
+{% block title %}Añadir Contacto Seguro - Alke-UPI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'profile' %}" class="text-upi-blue text-decoration-none fw-bold">Mi Perfil</a></li>
+                <li class="breadcrumb-item active">Añadir Contacto</li>
+            </ol>
+        </nav>
+
+        <div class="card-premium border-0 p-5 shadow-lg animate-slide-up">
+            <div class="text-center mb-5">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-4 border border-4 border-white shadow-sm" style="width: 80px; height: 80px; background-color: var(--upi-orange);">
+                    <i class="fas fa-user-plus text-white fa-2x"></i>
+                </div>
+                <h2 class="fw-800" style="color: var(--upi-blue)">Añadir Contacto Seguro</h2>
+                <p class="text-muted">Por regulaciones de Alke-UPI, necesitas re-autenticarte para autorizar un nuevo destinatario a tu agenda.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 rounded-4" role="alert">
+                        {% if message.tags == 'error' %}<i class="fas fa-exclamation-triangle me-2"></i>{% endif %}
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" id="addContactForm" class="needs-validation">
+                {% csrf_token %}
+                
+                <div class="mb-5">
+                    <label for="contact_username" class="form-label fw-800 small text-muted uppercase letter-spacing-1">1. USUARIO DESTINATARIO (ALIAS)</label>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-light border-end-0 rounded-start-4 ps-3 fw-bold text-muted">@</span>
+                        <input type="text" class="form-control bg-light border-start-0 ps-0 fw-bold alpha-numeric-only" name="contact_username" id="contact_username" placeholder="Usuario a añadir" required autocomplete="off">
+                    </div>
+                </div>
+
+                <hr class="text-muted opacity-25 mb-5">
+
+                <!-- Re-autenticación de Seguridad -->
+                <div class="mb-4 p-4 rounded-4" style="background-color: var(--upi-light-blue);">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="fas fa-lock text-upi-blue fa-lg me-3"></i>
+                        <div>
+                            <h6 class="fw-bold mb-0">Verificación de Seguridad</h6>
+                            <p class="small text-muted mb-0">Ingresa tu contraseña actual para confirmar</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <input type="password" class="form-control form-control-lg border-0 shadow-sm rounded-3 fw-bold" name="password_verify" placeholder="Tu contraseña bancaria" required autocomplete="new-password">
+                    </div>
+                </div>
+
+                <div class="d-grid mt-5">
+                    <button type="submit" class="btn btn-upi-primary btn-lg py-3 rounded-4 fw-bold shadow-sm">
+                        Autorizar y Añadir <i class="fas fa-shield-check ms-2"></i>
+                    </button>
+                    <a href="{% url 'profile' %}" class="btn btn-link text-muted mt-3 text-decoration-none fw-bold">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Bloquear caracteres especiales en la busqueda de usuario
+    const userInput = document.getElementById('contact_username');
+    if (userInput) {
+        userInput.addEventListener('keypress', function(e) {
+            var charCode = (e.which) ? e.which : e.keyCode;
+            if (!(charCode >= 48 && charCode <= 57) && 
+                !(charCode >= 65 && charCode <= 90) && 
+                !(charCode >= 97 && charCode <= 122) &&
+                !(charCode === 8 || charCode === 9 || charCode === 13 || charCode === 37 || charCode === 39)) {
+                e.preventDefault();
+            }
+        });
+        userInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^a-zA-Z0-9]/g, '');
+        });
+    }
+});
+</script>
+{% endblock %}

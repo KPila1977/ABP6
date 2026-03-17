@@ -1,0 +1,62 @@
+<!-- Autor: Carlos Pizarro Layana | Año: 2026 | Módulo 6 - Alkemy -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<header class="hero">
+    <div class="hero-content">
+        <div class="badge">Nuevo Release v2.0</div>
+        <h1 class="hero-title">El futuro de tus finanzas empieza aquí</h1>
+        <p class="hero-subtitle">
+            Infraestructura financiera de grado empresarial diseñada para la escalabilidad, 
+            la seguridad y la experiencia de usuario. Construye la próxima generación de aplicaciones.
+        </p>
+        <div class="hero-actions">
+            <a href="{% url 'productos' %}" class="btn btn-primary btn-lg">Explorar Plataforma</a>
+            <a href="{% url 'desarrolladores' %}" class="btn btn-secondary btn-lg">Documentación API</a>
+        </div>
+    </div>
+    
+    <!-- UI Mockup Graphic (CSS based) -->
+    <div class="hero-graphic">
+        <div class="glass-panel">
+            <div class="panel-header">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+            <div class="panel-body">
+                <div class="skeleton-line full"></div>
+                <div class="skeleton-line half"></div>
+                <div class="chart-mockup">
+                    <div class="bar h-40"></div>
+                    <div class="bar h-70"></div>
+                    <div class="bar h-50"></div>
+                    <div class="bar h-90 primary"></div>
+                    <div class="bar h-60"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Features Section -->
+<section class="features">
+    <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Seguridad KYC</h3>
+        <p>Sistemas de autenticación robustos e integrados con los más altos estándares de protección criptográfica y arquitecturas sin IDOR.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Latencia Ultrabaja</h3>
+        <p>Ejecución de transacciones en milisegundos y renderizado reactivo para una experiencia en tiempo real inigualable.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🧩</div>
+        <h3>API RESTful</h3>
+        <p>Arquitectura desacoplada y modular. Conecta tus herramientas favoritas directamente a nuestro core financiero escalable.</p>
+    </div>
+</section>
+{% endblock %}

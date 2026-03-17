@@ -1,0 +1,96 @@
+{% extends 'wallet/base.html' %}
+
+{% block title %}Iniciar Sesión - Alke-UPI{% endblock %}
+
+{% block content %}
+<div class="row min-vh-100 align-items-center justify-content-center py-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card-premium border-0 p-5 shadow-lg animate-slide-up">
+            <div class="text-center mb-5">
+                <div class="d-inline-flex align-items-center justify-content-center mb-4 rounded-circle" style="width: 100px; height: 100px; background-color: var(--upi-light-blue);">
+                    <i class="fas fa-wallet fa-3x" style="color: var(--upi-orange);"></i>
+                </div>
+                <h1 class="fw-800 h3 mb-2" style="color: var(--upi-blue)">Bienvenido a Alke-UPI</h1>
+                <p class="text-muted">Ingresa tus credenciales para acceder a tu billetera digital segura.</p>
+            </div>
+
+            <form method="post" class="needs-validation" novalidate id="loginForm">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label for="username" class="form-label fw-bold small text-muted uppercase">Nombre de Usuario</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 ps-3">
+                            <i class="fas fa-user-circle opacity-50" style="color: var(--upi-blue);"></i>
+                        </span>
+                        <input type="text" class="form-control form-control-lg border-start-0 ps-0 fw-bold alpha-numeric-only" id="username" name="username" placeholder="ej: carlos" required autocomplete="off">
+                    </div>
+                    <div class="form-text small text-muted">Solo se permiten letras y números.</div>
+                </div>
+
+                <div class="mb-5">
+                    <label for="password" class="form-label fw-bold small text-muted uppercase">Contraseña</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 ps-3">
+                            <i class="fas fa-lock opacity-50" style="color: var(--upi-blue);"></i>
+                        </span>
+                        <input type="password" class="form-control form-control-lg border-start-0 ps-0 fw-bold" id="password" name="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div class="d-grid mb-4">
+                    <button type="submit" class="btn btn-upi-primary btn-lg py-3 fw-bold shadow-sm">
+                        Iniciar Sesión <i class="fas fa-sign-in-alt ms-2"></i>
+                    </button>
+                </div>
+
+                {% if form.errors %}
+                <div class="alert alert-danger border-0 rounded-4 py-3 small animate-slide-up bg-danger bg-opacity-10 text-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Usuario o contraseña incorrectos.
+                </div>
+                {% endif %}
+            </form>
+
+            <div class="d-flex flex-column gap-2 text-center mt-4">
+                <a href="{% url 'register' %}" class="fw-bold text-decoration-none" style="color: var(--upi-orange);">¿No tienes cuenta? Regístrate aquí</a>
+            </div>
+
+            <div class="mt-5 text-center">
+                <p class="small text-muted mb-0 fw-bold">Protección Bancaria Alke 2.0</p>
+                <div class="d-flex justify-content-center gap-3 mt-2">
+                    <i class="fas fa-shield-alt opacity-25" style="color: var(--upi-blue);"></i>
+                    <i class="fas fa-lock opacity-25" style="color: var(--upi-blue);"></i>
+                    <i class="fas fa-check-circle opacity-25" style="color: var(--upi-blue);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Diferenciar entre caracteres y números en el input
+    // Bloquear caracteres no alfanuméricos en el username
+    const usernameInput = document.getElementById('username');
+    if (usernameInput) {
+        usernameInput.addEventListener('keypress', function(e) {
+            // Permitir solo letras y números
+            var charCode = (e.which) ? e.which : e.keyCode;
+            // 48-57 (nums), 65-90 (A-Z), 97-122 (a-z)
+            if (!(charCode >= 48 && charCode <= 57) && 
+                !(charCode >= 65 && charCode <= 90) && 
+                !(charCode >= 97 && charCode <= 122) &&
+                !(charCode === 8 || charCode === 9 || charCode === 13 || charCode === 37 || charCode === 39)) { // backspace, tab, enter, arrows
+                e.preventDefault();
+            }
+        });
+        
+        // Evitar pegar caracteres inválidos
+        usernameInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^a-zA-Z0-9]/g, '');
+        });
+    }
+});
+</script>
+{% endblock %}

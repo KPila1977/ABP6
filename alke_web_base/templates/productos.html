@@ -1,0 +1,32 @@
+<!-- Autor: Carlos Pizarro Layana | Año: 2026 | Módulo 6 - Alkemy -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Productos | Alke / Platform{% endblock %}
+
+{% block content %}
+<header class="hero" style="padding-top: 8rem; padding-bottom: 4rem;">
+    <div class="hero-content" style="text-align: center; max-width: 800px; margin: 0 auto;">
+        <h1 class="hero-title">Nuestros Productos</h1>
+        <p class="hero-subtitle" style="margin: 0 auto;">Explora el ecosistema de soluciones financieras diseñadas para impulsar tu negocio al siguiente nivel.</p>
+    </div>
+</header>
+
+<section class="features">
+    <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>Tarjetas Virtuales</h3>
+        <p>Emisión instantánea de tarjetas prepago y de crédito corporativas para gestión de gastos.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">💸</div>
+        <h3>Alke Pay</h3>
+        <p>Pasarela de pagos internacional con conversión de divisas en tiempo real y bajas comisiones.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">📈</div>
+        <h3>Crypto Yield</h3>
+        <p>Instrumentos de inversión automatizados con exposición a protocolos DeFi seleccionados.</p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'wallet/base.html' %}
+
+{% block title %}Error - Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-6 text-center">
+        <div class="glass-card p-5">
+            <i class="fas fa-exclamation-triangle fa-4x text-warning mb-4"></i>
+            <h1 class="fw-800">Ups! Algo salió mal</h1>
+            <p class="lead text-muted">{{ message|default:"La página o el recurso que buscas no existe." }}</p>
+            <a href="{% url 'dashboard_default' %}" class="btn btn-primary mt-3">
+                <i class="fas fa-home me-2"></i> Volver al Inicio
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
