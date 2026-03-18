@@ -48,10 +48,11 @@ Una vez el servidor esté corriendo, accede a:
 Para probar el inicio de sesión (`/login/`) y las credenciales operativas en la base de datos local SQLite, se han creado los siguientes usuarios de prueba genéricos. Puedes inyectarlos ejecutando `python migrate_users.py` después de migrar la base de datos.
 
 | Usuario | Contraseña | Nombre Completo | Email |
-| :--- | :--- | :--- | :--- |
-| **carlos** | `password123` | Carlos Pizarro | carlos@alke.com |
-| **ana** | `password123` | Ana García | ana@alke.com |
-| **bob** | `password123` | Bob Builder | bob@alke.com |
+| Usuario | Contraseña | Rol |
+| :--- | :--- | :--- |
+| **carlos** | `123456` | Administrador / Usuario Principal |
+| **ana** | `123456` | Usuario Destinatario |
+| **bob** | `123456` | Usuario de Pruebas |
 
 ---
 
